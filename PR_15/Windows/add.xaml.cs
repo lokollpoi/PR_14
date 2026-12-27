@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -25,14 +25,14 @@ namespace PR_15.Windows
         /// Конструктор окна добавления
         /// </summary>
         /// <param name="EditPassports">Паспорт для изменения</param>
-        public Add(Classes.Passport EditPassports)
+        public add(Classes.Passport EditPassports)
         {
             InitializeComponent();
             // Если паспорт изменения не равен пустому значению
             // !Если происходит изменение
             if (EditPassports != null)
             {
-                Name.Text = EditPassports.Name;      
+                NameInput.Text = EditPassports.Name;      
                 FirstName.Text = EditPassports.FirstName;
                 LastName.Text = EditPassports.LastName;
                 Issued.Text = EditPassports.Issued;
@@ -48,29 +48,69 @@ namespace PR_15.Windows
             }
         }
 
-private void AddPassport(object sender, RoutedEventArgs e)
+        private void AddPassport(object sender, RoutedEventArgs e)
         {
             // Если поле имени пустое или не соответствует регулярному выражению
-            if (string.IsNullOrEmpty(Name.Text) || !Classes.Common.CheckRegex.Match("^[а-яА-я]*$", Name.Text))
+            if (string.IsNullOrEmpty(NameInput.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", NameInput.Text))
             {
                 // Выводим сообщение и останавливаем выполнение
                 MessageBox.Show("Не правильно указано имя пользователя");
                 return;
             }
             // Если поле фамилии пустое или не соответствует регулярному выражению
-            if (string.IsNullOrEmpty(FirstName.Text) || !Classes.Common.CheckRegex.Match("^[а-яА-я]*$", FirstName.Text))
+            if (string.IsNullOrEmpty(FirstName.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", FirstName.Text))
             {
                 // Выводим сообщение и останавливаем выполнение
                 MessageBox.Show("Не правильно указано фамилия пользователя");
                 return;
             }
             // Если поле отчество пустое или не соответствует регулярному выражению
-            if (string.IsNullOrEmpty(LastName.Text) || !Classes.Common.CheckRegex.Match("^[а-яА-я]*$", LastName.Text))
+            if (string.IsNullOrEmpty(LastName.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", LastName.Text))
             {
                 // Выводим сообщение и останавливаем выполнение
                 MessageBox.Show("Не правильно указано отчество пользователя");
                 return;
             }
+            if (!Classes.common.CheckRegex.Match(@"^(?=.*[А-Яа-яЁё])[А-Яа-яЁё0-9 .№,()«»""/-]+$", Issued.Text))
+            {
+                MessageBox.Show("Укажите, кем выдан паспорт.");
+                return;
+            }
+
+            DateTime issued;
+            DateTime birth;
+            if (!DateTime.TryParseExact(DateOfIssued.Text, "dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out issued) || issued > DateTime.Today)
+            {
+                MessageBox.Show("Введите дату выдачи в формате ДД.ММ.ГГГГ не позднее сегодняшнего дня.");
+                return;
+            }
+
+            if (!Classes.common.CheckRegex.Match(@"^[0-9]{3}-[0-9]{3}$", DepartmentCode.Text))
+            {
+                MessageBox.Show("Код подразделения должен быть в формате 123-456.");
+                return;
+            }
+
+            if (!Classes.common.CheckRegex.Match(@"^[0-9]{2} ?[0-9]{2} ?[0-9]{6}$", SeriesAndNumber.Text))
+            {
+                MessageBox.Show("Введите 4 цифры серии и 6 цифр номера, например 1234 567890.");
+                return;
+            }
+
+            if (!DateTime.TryParseExact(DateOfBirth.Text, "dd.MM.yyyy", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out birth) || birth > issued)
+            {
+                MessageBox.Show("Введите дату рождения в формате ДД.ММ.ГГГГ не позднее даты выдачи.");
+                return;
+            }
+
+            if (!Classes.common.CheckRegex.Match(@"^(?=.*[А-Яа-яЁё])[А-Яа-яЁё0-9 .,()/-]+$", PlaceOfBirth.Text))
+            {
+                MessageBox.Show("Укажите место рождения русскими буквами.");
+                return;
+            }
+
             // Если паспорт не редактируется, а создаётся новый
             if (EditPassports == null)
             {
@@ -80,7 +120,7 @@ private void AddPassport(object sender, RoutedEventArgs e)
                 MainWindow.init.Passports.Add(EditPassports);
             }
             // В созданный или редактируемый объект вносим наименование
-            EditPassports.Name = Name.Text;
+            EditPassports.Name = NameInput.Text;
             // В созданный или редактируемый объект вносим фамилию
             EditPassports.FirstName = FirstName.Text;
             // В созданный или редактируемый объект вносим отчество
