@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -20,24 +21,41 @@ namespace PR_15
     /// </summary>
     public partial class MainWindow : Window
     {
+        public List<Classes.Passport> Passports = new List<Classes.Passport>();
+        public static MainWindow init;
         public MainWindow()
         {
             InitializeComponent();
+            init = this;
         }
 
         private void Add(object sender, RoutedEventArgs e)
         {
-
+            new Windows.add(null).ShowDialog();
         }
 
         private void Update(object sender, RoutedEventArgs e)
         {
-
+            if (lv_passport.SelectedIndex > -1) new Windows.add(lv_passport.SelectedItem as Classes.Passport).ShowDialog();
+            else MessageBox.Show("выберите элемент для изменения");
         }
 
         private void Delete(object sender, RoutedEventArgs e)
         {
-
+            if (lv_passport.SelectedIndex > -1)
+            {
+                Passports.Remove(lv_passport.SelectedItem as Classes.Passport);
+                LoadPassport();
+            }
+            else MessageBox.Show("Выберите элемент для удаления");
+        }
+        public void LoadPassport()
+        {
+            lv_passport.Items.Clear(); 
+            foreach(Classes.Passport Passort in Passports)
+            {
+                lv_passport.Items.Add(Passort);
+            }
         }
     }
 }
