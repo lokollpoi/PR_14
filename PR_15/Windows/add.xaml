@@ -26,6 +26,10 @@
         <Label Content="#Место рождения:" HorizontalAlignment="Left" Margin="10,442,0,0" VerticalAlignment="Top"/>
         <TextBox x:Name="PlaceOfBirth" Height="23" Margin="10,468,10,0" TextWrapping="Wrap" Text="" VerticalAlignment="Top"/>
 
+        <StackPanel Orientation="Horizontal" VerticalAlignment="Top" Margin="10,49, 6,10" />
+        <Image x:Name="Preview" Width="88" Height="70" Stretch="Uniform" Margin="138,502,41,72" RenderTransformOrigin="0.095,0.477"/>
+        <Button Content="Выбрать фото" Click="ChoosePhoto"  VerticalAlignment="Top" HorizontalAlignment="Left" Margin="42,527,0,0"/>
+
         <Button x:Name="BthAdd" Click="AddPassport" Content="Добавить" HorizontalAlignment="Right" Margin="0,0,10,10" Width="75" VerticalAlignment="Bottom" Height="25"/>
     </Grid>
 </Window>

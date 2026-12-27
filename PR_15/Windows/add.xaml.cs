@@ -19,12 +19,9 @@ namespace PR_15.Windows
     /// </summary>
     public partial class add : Window
     {
-        /// <summary> Паспорт для изменения
+
         public Classes.Passport EditPassports;
-        /// <summary>
-        /// Конструктор окна добавления
-        /// </summary>
-        /// <param name="EditPassports">Паспорт для изменения</param>
+
         public add(Classes.Passport EditPassports)
         {
             InitializeComponent();
@@ -44,30 +41,58 @@ namespace PR_15.Windows
                 // Запоминаем паспорт который изменяем
                 this.EditPassports = EditPassports;
                 // Изменяем текст на кнопке
+                Preview.Source = EditPassports.Photo;
                 BthAdd.Content = "Изменить";
+            }
+        }
+
+        private void ChoosePhoto(object sender, RoutedEventArgs e)
+        {
+            var dialog = new Microsoft.Win32.OpenFileDialog
+            {
+                Filter = "Изображения|*.jpg;*.jpeg;*.png;*.bmp"
+            };
+            if (dialog.ShowDialog(this) != true)
+                return;
+
+            try
+            {
+                var image = new System.Windows.Media.Imaging.BitmapImage();
+                using (var stream = dialog.OpenFile())
+                {
+                    image.BeginInit();
+                    image.CacheOption = System.Windows.Media.Imaging.BitmapCacheOption.OnLoad;
+                    image.DecodePixelWidth = 400;
+                    image.StreamSource = stream;
+                    image.EndInit();
+                }
+                Preview.Source = image;
+            }
+            catch (Exception ex) when (ex is System.IO.IOException || ex is NotSupportedException ||
+                ex is UnauthorizedAccessException || ex is System.IO.FileFormatException)
+            {
+                MessageBox.Show("Не удалось открыть изображение. Выберите другой файл.");
             }
         }
 
         private void AddPassport(object sender, RoutedEventArgs e)
         {
-            // Если поле имени пустое или не соответствует регулярному выражению
             if (string.IsNullOrEmpty(NameInput.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", NameInput.Text))
             {
-                // Выводим сообщение и останавливаем выполнение
+
                 MessageBox.Show("Не правильно указано имя пользователя");
                 return;
             }
-            // Если поле фамилии пустое или не соответствует регулярному выражению
+
             if (string.IsNullOrEmpty(FirstName.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", FirstName.Text))
             {
-                // Выводим сообщение и останавливаем выполнение
                 MessageBox.Show("Не правильно указано фамилия пользователя");
                 return;
             }
-            // Если поле отчество пустое или не соответствует регулярному выражению
+
             if (string.IsNullOrEmpty(LastName.Text) || !Classes.common.CheckRegex.Match("^[а-яА-я]*$", LastName.Text))
             {
-                // Выводим сообщение и останавливаем выполнение
+
                 MessageBox.Show("Не правильно указано отчество пользователя");
                 return;
             }
@@ -120,6 +145,7 @@ namespace PR_15.Windows
                 MainWindow.init.Passports.Add(EditPassports);
             }
             // В созданный или редактируемый объект вносим наименование
+            EditPassports.Photo = Preview.Source;
             EditPassports.Name = NameInput.Text;
             // В созданный или редактируемый объект вносим фамилию
             EditPassports.FirstName = FirstName.Text;

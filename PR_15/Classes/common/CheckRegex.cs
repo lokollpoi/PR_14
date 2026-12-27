@@ -13,7 +13,7 @@ namespace PR_15.Classes.common
         {
             // Создаём регулярное выражение и ищим совпадения по паттерну
             Match m = Regex.Match(Input, Pattern);
-            // Возвращаем результат
+
             return m.Success;
         }
 }
