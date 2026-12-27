@@ -19,7 +19,7 @@ namespace PR_15.Windows
     /// </summary>
     public partial class add : Window
     {
-        public add()
+        public add( )
         {
             InitializeComponent();
         }
